@@ -1,21 +1,14 @@
-# Smart Clock (Render + PostgreSQL + Cloudinary)
+# Smart Clock & Advertising System
 
-## محتويات المجلد
-- `app.py`
-- `requirements.txt`
-- `templates/display.html`
-- `templates/admin.html`
+## Structure
+- `app.py` — Flask backend with PostgreSQL (`base64` Data URI image storage, no Cloudinary required).
+- `requirements.txt` — Python dependencies.
+- `render.yaml` — Render blueprint configuration.
+- `templates/index.html` — Smart display with analog clock, digital clock, date, ads carousel, and ticker.
+- `templates/admin.html` — Admin dashboard.
+- `templates/admin_login.html` — PIN login screen (default `2252`).
 
-## النشر على Render
-1. ارفع محتوى مجلد `smart-clock` إلى جذر المستودع على GitHub (وليس ملف ZIP).
-2. تأكد من أن `templates/` مجلد حقيقي بداخله `display.html` و`admin.html`.
-3. في Render:
-   - Build Command: `pip install -r requirements.txt`
-   - Start Command: `gunicorn app:app`
-4. متغيرات البيئة:
-   - `DATABASE_URL`
-   - `CLOUDINARY_CLOUD_NAME`
-   - `CLOUDINARY_API_KEY`
-   - `CLOUDINARY_API_SECRET`
-   - `ADMIN_PIN` (الافتراضي: `2252`)
-   - `SECRET_KEY`
+## Render Setup
+1. Push all files to GitHub.
+2. Set `DATABASE_URL` in Render Environment Variables.
+3. Deploy and open `/` or `/admin`.
