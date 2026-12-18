@@ -7,11 +7,12 @@
 - `templates/admin.html`
 
 ## النشر على Render
-1. ارفع محتوى المجلد إلى GitHub.
-2. أنشئ Web Service على Render:
+1. ارفع محتوى مجلد `smart-clock` إلى جذر المستودع على GitHub (وليس ملف ZIP).
+2. تأكد من أن `templates/` مجلد حقيقي بداخله `display.html` و`admin.html`.
+3. في Render:
    - Build Command: `pip install -r requirements.txt`
    - Start Command: `gunicorn app:app`
-3. أضف متغيرات البيئة:
+4. متغيرات البيئة:
    - `DATABASE_URL`
    - `CLOUDINARY_CLOUD_NAME`
    - `CLOUDINARY_API_KEY`
