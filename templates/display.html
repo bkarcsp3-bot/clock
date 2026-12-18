@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>شاشة العرض الذكية</title><style>
+*{box-sizing:border-box;margin:0;padding:0}body{background:radial-gradient(circle at top,#1e293b,#0f172a 75%);color:#f8fafc;font-family:'Segoe UI',Tahoma,sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}.admin-link{position:fixed;top:16px;left:16px;background:rgba(255,255,255,.08);color:#cbd5e1;border:1px solid rgba(255,255,255,.16);padding:8px 16px;border-radius:999px;text-decoration:none;font-size:14px;z-index:20;backdrop-filter:blur(8px)}.stage{flex:1;width:96vw;margin:20px auto 12px;display:grid;grid-template-columns:360px 1fr;gap:28px;align-items:stretch;min-height:0}.clock-panel,.ad-panel{background:rgba(15,23,42,.72);border:1px solid rgba(148,163,184,.2);border-radius:24px;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 20px 50px rgba(0,0,0,.45);min-width:0;min-height:0}.analog-clock{--s:240px;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#1e293b 0%,#0b1120 100%);border:8px solid #334155;position:relative;margin-bottom:20px}.hand{position:absolute;bottom:50%;left:50%;transform-origin:bottom center;border-radius:999px}.hour{width:7px;height:26%;background:#f8fafc;margin-left:-3.5px}.minute{width:4.5px;height:36%;background:#94a3b8;margin-left:-2.25px}.second{width:2px;height:42%;background:#38bdf8;margin-left:-1px}.center-dot{position:absolute;width:14px;height:14px;background:#38bdf8;border:3px solid #0f172a;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);z-index:5}.tick{position:absolute;top:8px;left:50%;width:3px;height:10px;background:#64748b;transform-origin:50% calc(var(--s)/2 - 16px);margin-left:-1.5px}.tick.major{width:4px;height:15px;background:#e2e8f0;margin-left:-2px}.digital-time{font-size:clamp(2rem,3.6vw,3.4rem);font-weight:700;letter-spacing:2px;direction:ltr}.date-text{margin-top:8px;color:#94a3b8;text-align:center}.ad-panel img{width:100%;height:100%;max-height:100%;object-fit:contain;border-radius:16px;display:none}.ad-panel img.ready{display:block}.ad-empty{color:#94a3b8;font-size:clamp(1.2rem,2.2vw,1.8rem);text-align:center}.ad-title{margin-top:12px;font-size:clamp(1.1rem,2vw,1.7rem);font-weight:600;color:#e2e8f0;text-align:center}.ticker{width:100%;height:52px;background:#020617;border-top:1px solid rgba(56,189,248,.35);overflow:hidden;display:flex;align-items:center;position:relative;flex-shrink:0}.ticker.hidden{display:none}.ticker-track{display:inline-flex;white-space:nowrap;will-change:transform;animation:scroll-rtl var(--spd,22s) linear infinite}.ticker-item{padding:0 48px;font-size:clamp(1.05rem,1.7vw,1.35rem);color:#f1f5f9;font-weight:500}@keyframes scroll-rtl{0%{transform:translateX(-50%)}100%{transform:translateX(0)}}.progress-wrap{width:100%;height:6px;background:rgba(255,255,255,.1);flex-shrink:0}.progress-bar{height:100%;width:0;background:#38bdf8;transition:width .2s linear}@media(max-width:900px){.stage{grid-template-columns:1fr;grid-template-rows:auto 1fr}.analog-clock{--s:150px;margin-bottom:10px}}
+</style></head><body>
+<a href="/admin" class="admin-link">لوحة الأدمن</a>
+<div class="stage">
+  <section class="clock-panel"><div class="analog-clock" id="analog"><div class="hand hour" id="h"></div><div class="hand minute" id="m"></div><div class="hand second" id="s"></div><div class="center-dot"></div></div><div class="digital-time" id="dt">00:00:00</div><div class="date-text" id="date"></div></section>
+  <section class="ad-panel"><img id="img" alt="إعلان"><div id="empty" class="ad-empty">لا توجد إعلانات نشطة حالياً</div><div id="title" class="ad-title"></div></section>
+</div>
+<div class="ticker hidden" id="ticker"><div class="ticker-track" id="tickerTrack"></div></div>
+<div class="progress-wrap"><div class="progress-bar" id="bar"></div></div>
+<script>
+const analog=document.getElementById('analog');
+for(let i=0;i<12;i++){const t=document.createElement('div');t.className='tick'+(i%3===0?' major':'');t.style.transform=`rotate(${i*30}deg)`;analog.appendChild(t)}
+function tickClock(){const n=new Date(),s=n.getSeconds(),m=n.getMinutes(),h=n.getHours();document.getElementById('s').style.transform=`rotate(${s*6}deg)`;document.getElementById('m').style.transform=`rotate(${m*6+s*.1}deg)`;document.getElementById('h').style.transform=`rotate(${(h%12)*30+m*.5}deg)`;document.getElementById('dt').textContent=[h,m,s].map(x=>String(x).padStart(2,'0')).join(':');document.getElementById('date').textContent=n.toLocaleDateString('ar-DZ',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}
+tickClock();setInterval(tickClock,1000);
+const img=document.getElementById('img'),empty=document.getElementById('empty'),title=document.getElementById('title'),bar=document.getElementById('bar'),ticker=document.getElementById('ticker'),tickerTrack=document.getElementById('tickerTrack');
+let ads=[],dur=20,idx=0,elapsed=0,lastTicker='';
+function applyTicker(enabled,text,speed){
+  const clean=(text||'').trim();
+  if(!enabled||!clean){ticker.classList.add('hidden');lastTicker='';return}
+  ticker.classList.remove('hidden');
+  tickerTrack.style.setProperty('--spd',(speed||22)+'s');
+  const sig=clean+'|'+speed;
+  if(sig!==lastTicker){
+    lastTicker=sig;
+    tickerTrack.innerHTML='';
+    for(let i=0;i<4;i++){const span=document.createElement('span');span.className='ticker-item';span.textContent=clean;tickerTrack.appendChild(span)}
+  }
+}
+function renderAd(i){if(!ads.length){img.classList.remove('ready');img.removeAttribute('src');empty.style.display='block';title.textContent='';bar.style.width='0%';return}const item=ads[i%ads.length],pre=new Image();pre.onload=()=>{img.src=item.image_url;img.classList.add('ready');empty.style.display='none';title.textContent=item.title||''};pre.src=item.image_url}
+async function sync(){try{const r=await fetch('/api/data',{cache:'no-store'}),d=await r.json();dur=Math.max(5,Number(d.ad_duration)||20);applyTicker(d.ticker_enabled,d.ticker_text,d.ticker_speed);const next=d.ads||[],changed=JSON.stringify(next.map(x=>x.id))!==JSON.stringify(ads.map(x=>x.id));ads=next;if(idx>=ads.length)idx=0;if(changed||!img.classList.contains('ready')){renderAd(idx);elapsed=0}}catch(e){}}
+setInterval(()=>{if(!ads.length)return;elapsed+=.2;bar.style.width=Math.min(100,elapsed/dur*100)+'%';if(elapsed>=dur){elapsed=0;idx=(idx+1)%ads.length;renderAd(idx)}},200);
+sync();setInterval(sync,10000);
+</script></body></html>
