@@ -1,5 +1,6 @@
 import base64
 import os
+import uuid
 import psycopg2
 from psycopg2.extras import RealDictCursor
 from flask import Flask, request, redirect, url_for, render_template, jsonify, session
@@ -53,6 +54,12 @@ def init_db():
                 )
             """)
         conn.commit()
+        try:
+            with conn.cursor() as cur:
+                cur.execute("ALTER TABLE ads ALTER COLUMN public_id DROP NOT NULL")
+            conn.commit()
+        except Exception:
+            conn.rollback()
     finally:
         conn.close()
 
@@ -166,9 +173,9 @@ def upload_ad():
         try:
             with conn.cursor() as cur:
                 cur.execute("""
-                    INSERT INTO ads (title, start_date, end_date, image_url)
-                    VALUES (%s, %s, %s, %s)
-                """, (title, start_date, end_date, image_data_uri))
+                    INSERT INTO ads (title, start_date, end_date, image_url, public_id)
+                    VALUES (%s, %s, %s, %s, %s)
+                """, (title, start_date, end_date, image_data_uri, f"local_{uuid.uuid4().hex}"))
             conn.commit()
         finally:
             conn.close()
